@@ -26,7 +26,8 @@ class CyberSaleController extends Controller
     public function store(Request $r)
     {
         $data = $r->validate([
-            'service_id' => 'required|exists:cyber_services,id',
+            'service_id' => 'nullable|exists:cyber_services,id',
+            'service_name' => 'required|string|max:255',
             'quantity' => 'required|integer|min:1|max:100000',
             'unit_price' => 'required|numeric|min:0|max:999999',
             'payment_account_id' => 'required|exists:payment_accounts,id',
