@@ -1,6 +1,8 @@
 {{-- # FILE: resources/views/layouts/app.blade.php --}}
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/icons/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CyberDesk</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -20,7 +22,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px;bord
 <nav>
 @foreach (['dashboard' => 'Dashboard', 'services.index' => 'Services', 'sales.index' => 'Sales', 'expenses.index' => 'Expenses', 'reconciliation.index' => 'Reconciliation', 'reports.index' => 'Reports'] as $route => $label)
 <a href="{{ route($route) }}">{{ $label }}</a>
-@endforeach
+@endforeach<button id="install-app" class="btn" style="display:none;">Install CyberDesk</button>
 <form method="post" action="{{ route('logout') }}">@csrf<button>Logout</button></form>
 </nav>
 @endauth
@@ -28,4 +30,36 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px;bord
 @if (session('ok'))<div class="card" style="background:#dcfce7">{{ session('ok') }}</div>@endif
 @if ($errors->any())<div class="card" style="background:#fee2e2">{{ $errors->first() }}</div>@endif
 @yield('content')
+<script>
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    const btn = document.getElementById('install-app');
+    if (btn) btn.style.display = 'inline-block';
+});
+
+document.getElementById('install-app')?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+        const btn = document.getElementById('install-app');
+        if (btn) btn.style.display = 'none';
+    }
+    deferredPrompt = null;
+});
+
+window.addEventListener('appinstalled', () => {
+    const btn = document.getElementById('install-app');
+    if (btn) btn.style.display = 'none';
+});
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+</script>
 </main></body></html>
