@@ -17,7 +17,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Wrong email or password.'])->onlyInput('email');
         }
         $r->session()->regenerate();
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('admin.dashboard'));
     }
 
     public function logout(Request $r)
