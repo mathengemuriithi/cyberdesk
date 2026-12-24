@@ -70,16 +70,26 @@ class GenerateDailyReport extends Command
             ];
         })->values()->all();
 
-        $report = DailyReport::updateOrCreate(
-            ['report_date' => $date],
-            [
+        $report = DailyReport::whereDate('report_date', $date)->first();
+
+        if ($report) {
+            $report->fill([
                 'total_sales' => $totalSales,
                 'total_expenses' => $totalExpenses,
                 'net' => $net,
                 'per_account' => $perAccount,
                 'generated_at' => now(),
-            ]
-        );
+            ])->save();
+        } else {
+            $report = DailyReport::create([
+                'report_date' => $date,
+                'total_sales' => $totalSales,
+                'total_expenses' => $totalExpenses,
+                'net' => $net,
+                'per_account' => $perAccount,
+                'generated_at' => now(),
+            ]);
+        }
 
         $storeName = Setting::current()->store_name ?? config('app.name');
 
